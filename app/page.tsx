@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 export default async function LandingPage() {
   const user = await getCurrentUser();
+  const locale = getLocale();
+
   const dashboardHref =
     user?.role === "business"
       ? "/business"
@@ -13,82 +17,103 @@ export default async function LandingPage() {
       : null;
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-5 text-center">
-        <h1 className="text-3xl font-extrabold leading-tight text-slate-900 sm:text-4xl">
-          Get real creators.
-          <br />
-          <span className="text-brand">Your money is protected.</span>
-        </h1>
-        <p className="mx-auto max-w-md text-slate-600">
-          MauriContent connects businesses in Mauritania with content creators.
-          You pay upfront, we hold the money safely, and creators only get paid
-          when the work is really done.
-        </p>
+    <div className="space-y-12">
+      {/* Hero */}
+      <section className="relative py-10 text-center">
+        {/* Decorative orb */}
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+          aria-hidden
+        >
+          <div className="absolute left-1/2 top-0 h-[500px] w-[600px] -translate-x-1/2 -translate-y-1/4 rounded-full opacity-20 blur-[120px]"
+            style={{ background: "radial-gradient(circle, #14b8a6 0%, #6366f1 60%, transparent 80%)" }}
+          />
+        </div>
 
-        {dashboardHref ? (
-          <Link href={dashboardHref} className="btn-primary">
-            Go to my dashboard
-          </Link>
-        ) : (
-          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <Link href="/signup?role=business" className="btn-primary w-full sm:w-auto">
-              I'm a business
-            </Link>
-            <Link href="/signup?role=creator" className="btn-secondary w-full sm:w-auto">
-              I'm a creator
-            </Link>
+        <div className="animate-fade-up space-y-6">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/10 px-4 py-1.5 text-xs font-semibold text-teal-300">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-teal-400 animate-glow-pulse" />
+            Mauritanie · TikTok · Bankily
           </div>
-        )}
+
+          <h1 className="mx-auto max-w-2xl text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.05]">
+            {t(locale, "landing.hero1")}
+            <br />
+            <span className="gradient-text">{t(locale, "landing.hero2")}</span>
+          </h1>
+
+          <p className="mx-auto max-w-lg text-base text-slate-400 leading-relaxed">
+            {t(locale, "landing.sub")}
+          </p>
+
+          {dashboardHref ? (
+            <Link href={dashboardHref} className="btn-primary inline-flex px-8 py-3 text-sm">
+              {t(locale, "landing.cta.dashboard")}
+            </Link>
+          ) : (
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+              <Link
+                href="/signup?role=business"
+                className="btn-primary w-full sm:w-auto px-8 py-3 text-sm"
+              >
+                {t(locale, "landing.cta.business")}
+              </Link>
+              <Link
+                href="/signup?role=creator"
+                className="btn-secondary w-full sm:w-auto px-8 py-3 text-sm"
+              >
+                {t(locale, "landing.cta.creator")}
+              </Link>
+            </div>
+          )}
+        </div>
       </section>
 
+      {/* Feature cards */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="card">
-          <div className="text-2xl">💰</div>
-          <h3 className="mt-2 font-semibold">Pay once, held safely</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            The business funds the campaign upfront. The money sits in escrow —
-            nobody can touch it until the work is done.
-          </p>
-        </div>
-        <div className="card">
-          <div className="text-2xl">🎬</div>
-          <h3 className="mt-2 font-semibold">Real creators apply</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Pick from creators with their TikTok handle, followers and views.
-            Review their videos before anything goes live.
-          </p>
-        </div>
-        <div className="card">
-          <div className="text-2xl">✅</div>
-          <h3 className="mt-2 font-semibold">Creators always get paid</h3>
-          <p className="mt-1 text-sm text-slate-600">
-            Once the post is live, payment is released — or automatically after
-            72 hours, so no creator is ever left unpaid.
-          </p>
-        </div>
+        {(
+          [
+            { icon: "💰", title: t(locale, "landing.f1.title"), body: t(locale, "landing.f1.body") },
+            { icon: "🎬", title: t(locale, "landing.f2.title"), body: t(locale, "landing.f2.body") },
+            { icon: "✅", title: t(locale, "landing.f3.title"), body: t(locale, "landing.f3.body") },
+          ] as const
+        ).map(({ icon, title, body }) => (
+          <div
+            key={title}
+            className="glass p-6 space-y-3 transition-all duration-300 hover:-translate-y-1"
+          >
+            <div className="text-3xl">{icon}</div>
+            <h3 className="font-semibold text-white">{title}</h3>
+            <p className="text-sm text-slate-400 leading-relaxed">{body}</p>
+          </div>
+        ))}
       </section>
 
-      <section className="card space-y-3">
-        <h2 className="text-lg font-bold">How it works</h2>
-        <ol className="space-y-2 text-sm text-slate-700">
-          <li>
-            <b>1.</b> A business posts a campaign and funds it (creator pay +
-            small platform fee).
-          </li>
-          <li>
-            <b>2.</b> Creators browse and apply with their profile.
-          </li>
-          <li>
-            <b>3.</b> The business accepts creators, reviews drafts, and asks
-            for changes if needed.
-          </li>
-          <li>
-            <b>4.</b> The creator posts the video live and the money is
-            released from escrow.
-          </li>
+      {/* How it works */}
+      <section className="glass-elevated p-8 space-y-6">
+        <h2 className="text-lg font-bold text-white">{t(locale, "landing.how.title")}</h2>
+        <ol className="space-y-4">
+          {(["1", "2", "3", "4"] as const).map((n) => (
+            <li key={n} className="flex gap-4">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-cyan-500 text-xs font-bold text-white shadow shadow-teal-500/30">
+                {n}
+              </div>
+              <p className="text-sm text-slate-300 leading-relaxed pt-0.5">
+                {t(locale, `landing.how.${n}` as Parameters<typeof t>[1])}
+              </p>
+            </li>
+          ))}
         </ol>
       </section>
+
+      {/* Trust strip */}
+      <div className="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
+        <span className="flex items-center gap-1.5"><span className="text-teal-400">🔒</span> Séquestre garanti</span>
+        <span className="flex items-center gap-1.5"><span className="text-teal-400">⚡</span> Bankily · Bamis · Sedad</span>
+        <span className="flex items-center gap-1.5"><span className="text-teal-400">📱</span> Mobile-first</span>
+        <span className="flex items-center gap-1.5"><span className="text-teal-400">🇲🇷</span> 100 % Mauritanie</span>
+      </div>
     </div>
   );
 }

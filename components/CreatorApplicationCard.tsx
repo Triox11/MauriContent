@@ -3,8 +3,9 @@ import { ApplicationBadge } from "@/components/Badge";
 import MessageThread from "@/components/MessageThread";
 import { formatMoney, hoursUntilAutoRelease } from "@/lib/money";
 import { submitDraft, submitPostLink } from "@/lib/actions";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
-// One of the creator's applications, with the right next step for its status.
 export default function CreatorApplicationCard({
   view,
   creatorId,
@@ -12,50 +13,42 @@ export default function CreatorApplicationCard({
   view: ApplicationView;
   creatorId: string;
 }) {
+  const locale = getLocale();
   const { application: app, campaign, deliverable } = view;
   const status = app.status;
   const showThread = status !== "applied" && status !== "rejected";
 
   return (
-    <div className="card space-y-4">
+    <div className="glass p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="font-semibold">{campaign?.title ?? "Campaign"}</div>
-          <div className="text-sm text-slate-500">
-            {campaign ? formatMoney(campaign.payPerCreator) : ""} ·{" "}
-            {campaign?.niche}
+          <div className="font-semibold text-white">{campaign?.title ?? "—"}</div>
+          <div className="text-sm text-slate-400">
+            {campaign ? formatMoney(campaign.payPerCreator) : ""}{" "}
+            {campaign?.niche ? `· ${campaign.niche}` : ""}
           </div>
         </div>
         <ApplicationBadge status={status} />
       </div>
 
       {status === "applied" && (
-        <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          You applied. Waiting for the business to accept.
-        </p>
+        <InfoBox>{t(locale, "ca.applied")}</InfoBox>
       )}
 
       {status === "rejected" && (
-        <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-          Not selected this time. Keep applying!
-        </p>
+        <InfoBox variant="danger">{t(locale, "ca.rejected")}</InfoBox>
       )}
 
       {(status === "accepted" || status === "revision_requested") && (
-        <form action={submitDraft} className="space-y-2 rounded-lg bg-slate-50 p-3">
+        <form action={submitDraft} className="glass-inner p-4 space-y-3 rounded-xl">
           <input type="hidden" name="applicationId" value={app.id} />
-          {status === "revision_requested" && (
-            <p className="text-sm text-orange-700">
-              Changes requested ({app.revisionCount}/2). Upload your new draft.
-            </p>
-          )}
-          {status === "accepted" && (
-            <p className="text-sm text-slate-600">
-              You're in! Submit your draft video for review.
-            </p>
-          )}
+          <InfoBox variant={status === "revision_requested" ? "warn" : "neutral"}>
+            {status === "revision_requested"
+              ? t(locale, "ca.revisionMsg", { count: app.revisionCount })
+              : t(locale, "ca.acceptedMsg")}
+          </InfoBox>
           <label className="label" htmlFor={`draft-${app.id}`}>
-            Draft video URL
+            {t(locale, "ca.draftUrl")}
           </label>
           <input
             id={`draft-${app.id}`}
@@ -65,42 +58,32 @@ export default function CreatorApplicationCard({
             required
           />
           <button className="btn-primary w-full" type="submit">
-            Submit draft
+            {t(locale, "ca.submitDraft")}
           </button>
         </form>
       )}
 
       {status === "draft_submitted" && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Draft submitted. Waiting for the business to review.
+        <InfoBox variant="warn">
+          {t(locale, "ca.draftPending")}
           {deliverable?.draftUrl && (
             <>
               {" "}
-              <a
-                href={deliverable.draftUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-brand underline"
-              >
-                view
+              <a href={deliverable.draftUrl} target="_blank" rel="noreferrer"
+                className="font-medium text-teal-400 underline">
+                {t(locale, "c.view")}
               </a>
             </>
           )}
-        </p>
+        </InfoBox>
       )}
 
       {status === "approved" && (
-        <form
-          action={submitPostLink}
-          className="space-y-2 rounded-lg bg-teal-50 p-3"
-        >
+        <form action={submitPostLink} className="glass-inner p-4 space-y-3 rounded-xl">
           <input type="hidden" name="applicationId" value={app.id} />
-          <p className="text-sm text-teal-800">
-            Approved! Post it live on TikTok, then paste the link here to get
-            paid.
-          </p>
+          <InfoBox variant="success">{t(locale, "ca.approvedMsg")}</InfoBox>
           <label className="label" htmlFor={`post-${app.id}`}>
-            Live post link
+            {t(locale, "ca.postUrl")}
           </label>
           <input
             id={`post-${app.id}`}
@@ -110,34 +93,48 @@ export default function CreatorApplicationCard({
             required
           />
           <button className="btn-primary w-full" type="submit">
-            Submit live link
+            {t(locale, "ca.submitPost")}
           </button>
         </form>
       )}
 
       {status === "posted" && (
-        <div className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-800">
-          Posted! Payment releases when the business confirms — or
-          automatically in about{" "}
+        <InfoBox variant="neutral">
           {app.postedAt && hoursUntilAutoRelease(app.postedAt) > 0
-            ? `${Math.ceil(hoursUntilAutoRelease(app.postedAt))}h`
-            : "a moment"}
-          . You won't be left unpaid.
-        </div>
+            ? t(locale, "ca.postedMsg", { hours: Math.ceil(hoursUntilAutoRelease(app.postedAt)) })
+            : t(locale, "ca.postedSoon")}
+        </InfoBox>
       )}
 
       {status === "paid" && (
-        <div className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          ✅ Payment released! The admin will send your{" "}
-          {campaign ? formatMoney(campaign.payPerCreator) : "pay"} via Bankily.
-        </div>
+        <InfoBox variant="success">
+          {t(locale, "ca.paidMsg", {
+            amount: campaign ? formatMoney(campaign.payPerCreator) : "—",
+          })}
+        </InfoBox>
       )}
 
       {showThread && (
-        <div className="border-t border-slate-100 pt-3">
+        <div className="border-t border-white/[0.06] pt-4">
           <MessageThread applicationId={app.id} currentUserId={creatorId} />
         </div>
       )}
     </div>
   );
+}
+
+function InfoBox({
+  children,
+  variant = "neutral",
+}: {
+  children: React.ReactNode;
+  variant?: "neutral" | "success" | "warn" | "danger";
+}) {
+  const cls = {
+    neutral: "glass-inner text-slate-300",
+    success: "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300",
+    warn: "bg-amber-500/10 border border-amber-500/20 text-amber-300",
+    danger: "bg-red-500/10 border border-red-500/20 text-red-300",
+  }[variant];
+  return <div className={`rounded-xl px-4 py-3 text-sm ${cls}`}>{children}</div>;
 }
