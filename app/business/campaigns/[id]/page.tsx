@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { redirect, notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import {
-  getCampaign,
-  getEscrow,
-  getApplicationsForCampaign,
-} from "@/lib/queries";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
+import { getCampaign, getEscrow, getApplicationsForCampaign } from "@/lib/queries";
 import { processAutoReleases } from "@/lib/service";
 import { formatMoney } from "@/lib/money";
 import { CampaignBadge } from "@/components/Badge";
@@ -20,8 +18,8 @@ export default async function BusinessCampaignDetail({
 }) {
   const user = await getCurrentUser();
   if (!user || user.role !== "business") redirect("/login");
-
   await processAutoReleases();
+  const locale = getLocale();
 
   const campaign = await getCampaign(params.id);
   if (!campaign) notFound();
@@ -36,90 +34,82 @@ export default async function BusinessCampaignDetail({
 
   return (
     <div className="space-y-5">
-      <Link href="/business" className="text-sm text-brand">
-        ← All campaigns
+      <Link href="/business" className="text-sm text-teal-400 hover:text-teal-300 transition">
+        {t(locale, "camp.back")}
       </Link>
 
-      <div className="card space-y-3">
+      {/* Campaign header card */}
+      <div className="glass-elevated p-6 space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-xl font-bold">{campaign.title}</h1>
-            <p className="text-sm text-slate-500">{campaign.niche}</p>
+            <h1 className="text-xl font-bold text-white">{campaign.title}</h1>
+            <p className="text-sm text-slate-400">{campaign.niche}</p>
           </div>
           <CampaignBadge status={campaign.status} />
         </div>
-        <p className="whitespace-pre-wrap text-sm text-slate-700">
-          {campaign.brief}
-        </p>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-          <span>{campaign.numCreators} creators</span>
-          <span>{campaign.videosPerCreator} video(s) each</span>
-          <span>{formatMoney(campaign.payPerCreator)} / creator</span>
+        <p className="whitespace-pre-wrap text-sm text-slate-300 leading-relaxed">{campaign.brief}</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+          <span>{campaign.numCreators} {t(locale, "biz.creators")}</span>
+          <span>{campaign.videosPerCreator} {t(locale, "biz.videoEach")}</span>
+          <span>{formatMoney(campaign.payPerCreator)} {t(locale, "biz.perCreator")}</span>
         </div>
       </div>
 
-      {/* Funding step (draft -> funded) */}
+      {/* Fund step */}
       {campaign.status === "draft" && (
-        <div className="card space-y-3 ring-2 ring-brand/30">
-          <h2 className="font-semibold">Fund this campaign to go live</h2>
-          <div className="rounded-xl bg-slate-50 p-4 text-sm">
-            <Row
-              label={`Creators (${campaign.numCreators} × ${formatMoney(
-                campaign.payPerCreator
-              )})`}
-              value={formatMoney(campaign.payPerCreator * campaign.numCreators)}
-            />
-            <Row
-              label={`Platform fee (${campaign.platformFeePercent}%)`}
-              value={formatMoney(
-                campaign.total - campaign.payPerCreator * campaign.numCreators
-              )}
-            />
-            <div className="my-2 border-t border-slate-200" />
-            <Row label="Total to pay" value={formatMoney(campaign.total)} bold />
-          </div>
-          <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Pay {formatMoney(campaign.total)} to our Bankily merchant number,
-            then confirm below. We hold the funds in escrow until creators
-            deliver. (Payment confirmation is manual for now.)
+        <div className="glass p-6 space-y-4" style={{ borderColor: "rgba(20,184,166,0.3)" }}>
+          <h2 className="font-semibold text-white">{t(locale, "camp.fundTitle")}</h2>
+          <PriceBox
+            rows={[
+              {
+                label: `${t(locale, "camp.creatorsLabel")} (${campaign.numCreators} × ${formatMoney(campaign.payPerCreator)})`,
+                value: formatMoney(campaign.payPerCreator * campaign.numCreators),
+              },
+              {
+                label: `${t(locale, "camp.platformFee")} (${campaign.platformFeePercent}%)`,
+                value: formatMoney(campaign.total - campaign.payPerCreator * campaign.numCreators),
+              },
+            ]}
+            total={{ label: t(locale, "camp.totalToPay"), value: formatMoney(campaign.total) }}
+          />
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-4 py-3 text-xs text-amber-300 leading-relaxed">
+            {t(locale, "camp.bankilyNote", { amount: formatMoney(campaign.total) })}
           </div>
           <ActionButton
             action={fundCampaign}
             fields={{ campaignId: campaign.id }}
-            confirm={`Confirm you've paid ${formatMoney(
-              campaign.total
-            )} via Bankily?`}
+            confirm={t(locale, "camp.fundPrompt", { amount: formatMoney(campaign.total) })}
+            className="btn-primary w-full py-3"
           >
-            I've paid — fund & go live
+            {t(locale, "camp.fundConfirm")}
           </ActionButton>
         </div>
       )}
 
-      {/* Escrow summary */}
+      {/* Escrow bar */}
       {escrow && (
-        <div className="card">
-          <h2 className="mb-2 font-semibold">Escrow</h2>
-          <div className="grid grid-cols-3 gap-2 text-center text-sm">
-            <Stat label="Held" value={formatMoney(escrow.amountHeld)} />
-            <Stat label="Released" value={formatMoney(escrow.amountReleased)} />
-            <Stat label="Status" value={escrow.status.replace("_", " ")} />
+        <div className="glass p-5">
+          <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-500">
+            {t(locale, "camp.escrow")}
+          </h2>
+          <div className="grid grid-cols-3 gap-3 text-center">
+            <StatTile label={t(locale, "camp.held")} value={formatMoney(escrow.amountHeld)} />
+            <StatTile label={t(locale, "camp.released")} value={formatMoney(escrow.amountReleased)} />
+            <StatTile label={t(locale, "camp.status")} value={escrow.status.replace("_", " ")} capitalize />
           </div>
         </div>
       )}
 
       {/* Applicants */}
-      {(campaign.status === "funded" ||
-        campaign.status === "in_progress" ||
-        campaign.status === "completed") && (
+      {(campaign.status === "funded" || campaign.status === "in_progress" || campaign.status === "completed") && (
         <div className="space-y-3">
-          <h2 className="font-semibold">
-            Applicants ({applications.length})
+          <h2 className="font-semibold text-white">
+            {t(locale, "camp.applicants")} ({applications.length})
           </h2>
           {applications.length === 0 ? (
-            <p className="card text-sm text-slate-500">
-              No applicants yet. Creators will see your campaign in their browse
-              list.
-            </p>
+            <div className="glass p-5 text-sm text-slate-500">
+              {t(locale, "camp.noApplicants")}
+            </div>
           ) : (
             applications.map((view) => (
               <BusinessApplicationCard
@@ -132,49 +122,60 @@ export default async function BusinessCampaignDetail({
         </div>
       )}
 
-      {/* Cancel (only before accepting anyone) */}
-      {(campaign.status === "draft" ||
-        campaign.status === "funded") &&
-        !hasAccepted && (
-          <ActionButton
-            action={cancelCampaign}
-            fields={{ campaignId: campaign.id }}
-            className="btn-danger w-full"
-            confirm="Cancel this campaign? If it was funded, you'll be refunded in full."
-          >
-            Cancel campaign{escrow ? " & refund" : ""}
-          </ActionButton>
-        )}
+      {/* Cancel */}
+      {(campaign.status === "draft" || campaign.status === "funded") && !hasAccepted && (
+        <ActionButton
+          action={cancelCampaign}
+          fields={{ campaignId: campaign.id }}
+          className="btn-danger w-full"
+          confirm={t(locale, "camp.cancelPrompt")}
+        >
+          {escrow ? t(locale, "camp.cancelRefund") : t(locale, "camp.cancel")}
+        </ActionButton>
+      )}
     </div>
   );
 }
 
-function Row({
+function PriceBox({
+  rows,
+  total,
+}: {
+  rows: { label: string; value: string }[];
+  total: { label: string; value: string };
+}) {
+  return (
+    <div className="rounded-xl border border-teal-500/20 bg-teal-500/[0.05] p-4 space-y-2 text-sm">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center justify-between">
+          <span className="text-slate-400">{r.label}</span>
+          <span className="text-slate-200">{r.value}</span>
+        </div>
+      ))}
+      <div className="border-t border-teal-500/20 my-1" />
+      <div className="flex items-center justify-between">
+        <span className="font-semibold text-white">{total.label}</span>
+        <span className="font-bold text-teal-400 text-base">{total.value}</span>
+      </div>
+    </div>
+  );
+}
+
+function StatTile({
   label,
   value,
-  bold,
+  capitalize,
 }: {
   label: string;
   value: string;
-  bold?: boolean;
+  capitalize?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between py-0.5">
-      <span className={bold ? "font-semibold text-slate-900" : "text-slate-600"}>
-        {label}
-      </span>
-      <span className={bold ? "font-bold text-brand" : "text-slate-800"}>
+    <div className="glass-inner rounded-xl p-3">
+      <div className="text-xs text-slate-500 mb-0.5">{label}</div>
+      <div className={`font-semibold text-white text-sm ${capitalize ? "capitalize" : ""}`}>
         {value}
-      </span>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-lg bg-slate-50 p-2">
-      <div className="text-xs text-slate-500">{label}</div>
-      <div className="font-semibold capitalize text-slate-800">{value}</div>
+      </div>
     </div>
   );
 }

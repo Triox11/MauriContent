@@ -2,11 +2,14 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { mutate, newId } from "./db";
 import { hashPassword, verifyPassword } from "./password";
 import { setSession, clearSession, getCurrentUser } from "./auth";
 import { costCampaign, DEFAULT_PLATFORM_FEE_PERCENT } from "./money";
 import { releaseEscrowForApplication } from "./service";
+import { locales } from "./i18n";
+import type { Locale } from "./i18n";
 import type { Role } from "./types";
 
 // Refresh the main sections after any mutation. Small app, so we keep it broad.
@@ -473,6 +476,22 @@ export async function markPayoutPaid(formData: FormData) {
     p.status = "paid";
     p.paidAt = new Date().toISOString();
   });
+  revalidateAll();
+}
+
+// ---------------------------------------------------------------------------
+// Locale
+// ---------------------------------------------------------------------------
+
+export async function setLocale(formData: FormData) {
+  const locale = str(formData, "locale") as Locale;
+  if (locales.includes(locale)) {
+    cookies().set("mc_locale", locale, {
+      httpOnly: false,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
   revalidateAll();
 }
 

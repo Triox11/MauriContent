@@ -2,14 +2,12 @@
 
 import type { ReactNode } from "react";
 
-// A tiny form that submits a server action with some hidden fields.
-// Optionally asks for confirmation first (for money / destructive actions).
 export function ActionButton({
   action,
   fields,
   children,
   className = "btn-primary",
-  confirm,
+  confirm: confirmMsg,
 }: {
   action: (formData: FormData) => void | Promise<void>;
   fields: Record<string, string>;
@@ -21,7 +19,7 @@ export function ActionButton({
     <form
       action={action}
       onSubmit={(e) => {
-        if (confirm && !window.confirm(confirm)) e.preventDefault();
+        if (confirmMsg && !window.confirm(confirmMsg)) e.preventDefault();
       }}
     >
       {Object.entries(fields).map(([k, v]) => (

@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 import { getCreatorProfile } from "@/lib/queries";
 import { saveCreatorProfile } from "@/lib/actions";
 
@@ -10,29 +12,26 @@ export default async function CreatorProfilePage({
 }) {
   const user = await getCurrentUser();
   if (!user || user.role !== "creator") redirect("/login");
-
+  const locale = getLocale();
   const profile = await getCreatorProfile(user.id);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">My profile</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Businesses see this when you apply. Be honest — metrics are marked
-          "unverified" for now.
-        </p>
+        <h1 className="text-2xl font-bold text-white">{t(locale, "cr.profile.title")}</h1>
+        <p className="mt-1 text-sm text-slate-400">{t(locale, "cr.profile.sub")}</p>
       </div>
 
       {searchParams.saved && (
-        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-          Profile saved.
-        </p>
+        <div className="glass rounded-xl border border-emerald-500/20 bg-emerald-500/[0.06] px-4 py-3 text-sm text-emerald-300">
+          {t(locale, "cr.profile.saved")}
+        </div>
       )}
 
-      <form action={saveCreatorProfile} className="card space-y-4">
+      <form action={saveCreatorProfile} className="glass-elevated p-6 space-y-5">
         <div>
           <label className="label" htmlFor="tiktokHandle">
-            TikTok handle
+            {t(locale, "cr.profile.handle")}
           </label>
           <input
             id="tiktokHandle"
@@ -42,10 +41,11 @@ export default async function CreatorProfilePage({
             defaultValue={profile?.tiktokHandle ?? ""}
           />
         </div>
+
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="label" htmlFor="followers">
-              Followers
+              {t(locale, "cr.profile.followers")}
             </label>
             <input
               id="followers"
@@ -58,7 +58,7 @@ export default async function CreatorProfilePage({
           </div>
           <div>
             <label className="label" htmlFor="avgViews">
-              Average views
+              {t(locale, "cr.profile.avgViews")}
             </label>
             <input
               id="avgViews"
@@ -70,21 +70,23 @@ export default async function CreatorProfilePage({
             />
           </div>
         </div>
+
         <div>
           <label className="label" htmlFor="niche">
-            Niche
+            {t(locale, "cr.profile.niche")}
           </label>
           <input
             id="niche"
             name="niche"
             className="input"
-            placeholder="e.g. Comedy, Food, Beauty"
+            placeholder="Cuisine, Mode, Beauté…"
             defaultValue={profile?.niche ?? ""}
           />
         </div>
+
         <div>
           <label className="label" htmlFor="portfolioLinks">
-            Portfolio links (one per line)
+            {t(locale, "cr.profile.portfolio")}
           </label>
           <textarea
             id="portfolioLinks"
@@ -95,13 +97,10 @@ export default async function CreatorProfilePage({
           />
         </div>
 
-        <p className="text-xs text-slate-500">
-          Metrics are self-reported and shown as “unverified”. (HOOK: a TikTok
-          metric verification API can flip the verified flag later.)
-        </p>
+        <p className="text-xs text-slate-600">{t(locale, "cr.profile.note")}</p>
 
-        <button className="btn-primary w-full" type="submit">
-          Save profile
+        <button className="btn-primary w-full py-3" type="submit">
+          {t(locale, "cr.profile.save")}
         </button>
       </form>
     </div>
