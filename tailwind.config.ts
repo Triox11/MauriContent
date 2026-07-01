@@ -9,9 +9,9 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#2dd4bf",
-          dark: "#14b8a6",
-          light: "#5eead4",
+          DEFAULT: "#34d399",
+          dark: "#10b981",
+          light: "#6ee7b7",
         },
         glass: {
           DEFAULT: "rgba(255,255,255,0.04)",
@@ -20,15 +20,15 @@ const config: Config = {
         },
       },
       backgroundImage: {
-        "brand-gradient": "linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%)",
-        "brand-gradient-hover": "linear-gradient(135deg, #0f9488 0%, #0891b2 100%)",
+        "brand-gradient": "linear-gradient(135deg, #10b981 0%, #059669 100%)",
+        "brand-gradient-hover": "linear-gradient(135deg, #059669 0%, #047857 100%)",
         "glass-shine": "linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.06) 50%, transparent 60%)",
       },
       boxShadow: {
         glass: "0 8px 32px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08)",
         "glass-hover": "0 16px 48px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12)",
-        brand: "0 4px 20px rgba(20,184,166,0.35)",
-        "brand-hover": "0 8px 30px rgba(20,184,166,0.5)",
+        brand: "0 4px 20px rgba(16,185,129,0.35)",
+        "brand-hover": "0 8px 30px rgba(16,185,129,0.5)",
       },
       keyframes: {
         shimmer: {

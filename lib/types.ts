@@ -1,126 +1,78 @@
-// Core domain types for MauriContent.
-// The whole app is built around the campaign + application state machines.
+export type Platform = "TikTok" | "Instagram" | "YouTube" | "Facebook";
 
-export type Role = "business" | "creator" | "admin";
+export type Category =
+  | "Food"
+  | "Fashion"
+  | "Gaming"
+  | "Beauty"
+  | "Technology"
+  | "Education"
+  | "Lifestyle";
 
-export type CampaignStatus =
-  | "draft"
-  | "funded" // business paid, now live
-  | "in_progress"
-  | "completed"
-  | "cancelled";
+export type ApplicationStatus = "pending" | "accepted" | "rejected";
+export type CampaignStatus = "active" | "draft" | "completed";
 
-export type ApplicationStatus =
-  | "applied"
-  | "accepted"
-  | "rejected"
-  | "draft_submitted"
-  | "revision_requested"
-  | "approved"
-  | "posted" // creator submitted the live link
-  | "paid";
-
-export type DeliverableStatus =
-  | "draft_submitted"
-  | "revision_requested"
-  | "approved"
-  | "posted";
-
-export type EscrowStatus = "held" | "partially_released" | "released" | "refunded";
-
-export type PayoutStatus = "pending" | "paid";
-
-export interface User {
-  id: string;
-  role: Role;
-  name: string;
-  email: string;
-  phone: string;
-  passwordHash: string;
-  createdAt: string;
+export interface SocialLink {
+  platform: Platform;
+  handle: string;
+  followers: number;
 }
 
-export interface CreatorProfile {
-  userId: string;
-  tiktokHandle: string;
-  followers: number;
-  avgViews: number;
-  niche: string;
-  portfolioLinks: string[];
-  verified: boolean; // self-reported metrics are unverified for now
+export interface Creator {
+  id: string;
+  name: string;
+  username: string;
+  location: string;
+  bio: string;
+  categories: Category[];
+  languages: string[];
+  socials: SocialLink[];
+  engagementRate: number; // percent
+  completedCampaigns: number;
+  rating: number;
+  priceMin: number; // MRU per video
+  priceMax: number;
+  verified: boolean;
+  portfolio: { title: string; platform: Platform; views: string }[];
+  avatarGradient: string;
+}
+
+export interface Business {
+  id: string;
+  name: string;
+  industry: string;
+  description: string;
+  location: string;
+  website: string;
+  logoGradient: string;
+  campaignsPosted: number;
+  verified: boolean;
 }
 
 export interface Campaign {
   id: string;
-  businessId: string;
   title: string;
-  brief: string;
-  niche: string;
-  payPerCreator: number; // what each creator receives, in MRU
-  numCreators: number;
-  videosPerCreator: number;
-  platformFeePercent: number;
-  total: number; // grand total the business pays = creator pay + fee
+  businessId: string;
+  description: string;
+  requirements: string[];
+  category: Category;
+  platforms: Platform[];
+  budget: number; // MRU
+  location: string;
+  deadline: string; // ISO date
+  applicants: number;
   status: CampaignStatus;
-  createdAt: string;
+  featured: boolean;
+  minFollowers: number;
+  spots: number;
 }
 
 export interface Application {
   id: string;
   campaignId: string;
   creatorId: string;
+  message: string;
+  proposedPrice: number;
   status: ApplicationStatus;
-  revisionCount: number;
-  flaggedForAdmin: boolean; // revision cap hit -> needs admin review
-  postedAt: string | null; // when status became "posted" (starts 72h timer)
-  createdAt: string;
-}
-
-export interface Deliverable {
-  id: string;
-  applicationId: string;
-  draftUrl: string | null;
-  postUrl: string | null;
-  status: DeliverableStatus;
-  updatedAt: string;
-}
-
-export interface Message {
-  id: string;
-  applicationId: string;
-  senderId: string;
-  body: string;
-  createdAt: string;
-}
-
-export interface Escrow {
-  id: string;
-  campaignId: string;
-  amountHeld: number;
-  amountReleased: number;
-  feeKept: number;
-  status: EscrowStatus;
-}
-
-export interface Payout {
-  id: string;
-  applicationId: string;
-  campaignId: string;
-  creatorId: string;
-  amount: number;
-  status: PayoutStatus;
-  createdAt: string;
-  paidAt: string | null;
-  reason: "confirmed" | "auto_released"; // why escrow was released
-}
-
-export interface Database {
-  users: User[];
-  creatorProfiles: CreatorProfile[];
-  campaigns: Campaign[];
-  applications: Application[];
-  deliverables: Deliverable[];
-  messages: Message[];
-  escrows: Escrow[];
-  payouts: Payout[];
+  submittedAt: string;
 }

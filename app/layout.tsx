@@ -1,9 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Nav from "@/components/Nav";
-import { getLocale, } from "@/lib/locale";
-import { isRTL } from "@/lib/i18n";
+import { I18nProvider } from "@/lib/i18n";
 
 const inter = Inter({
   subsets: ["latin", "latin-ext"],
@@ -12,9 +10,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "MauriContent — créateurs & entreprises, argent protégé",
+  title: "MauriCreators — Connect Mauritanian brands with digital creators",
   description:
-    "Connectez votre entreprise avec de vrais créateurs TikTok en Mauritanie. Votre argent est protégé par un système de séquestre jusqu'à la livraison.",
+    "The marketplace connecting Mauritanian brands with digital creators. Businesses launch campaigns, creators discover opportunities and collaborate.",
 };
 
 export const viewport: Viewport = {
@@ -22,22 +20,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const locale = getLocale();
-  const rtl = isRTL(locale);
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={locale} dir={rtl ? "rtl" : "ltr"} className={inter.variable}>
+    <html lang="en" className={inter.variable}>
       <body>
-        <Nav />
-        <main className="mx-auto max-w-3xl px-4 py-8">{children}</main>
-        <footer className="mx-auto max-w-3xl px-4 pb-12 pt-6 text-center text-xs text-slate-600">
-          MauriContent &copy; {new Date().getFullYear()} &mdash; argent protégé par séquestre
-        </footer>
+        <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
   );

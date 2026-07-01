@@ -70,8 +70,8 @@ body {
   /* Metallic teal gradient primary */
   .btn-primary {
     @apply btn text-white;
-    background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%);
-    box-shadow: 0 4px 20px rgba(20,184,166,0.35), inset 0 1px 0 rgba(255,255,255,0.20);
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 4px 20px rgba(16,185,129,0.35), inset 0 1px 0 rgba(255,255,255,0.20);
   }
   .btn-primary::before {
     content: '';
@@ -83,8 +83,8 @@ body {
     transition: background-position 0.5s ease;
   }
   .btn-primary:hover {
-    background: linear-gradient(135deg, #0f9488 0%, #0891b2 100%);
-    box-shadow: 0 8px 30px rgba(20,184,166,0.5), inset 0 1px 0 rgba(255,255,255,0.20);
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 8px 30px rgba(16,185,129,0.5), inset 0 1px 0 rgba(255,255,255,0.20);
     transform: translateY(-1px);
   }
   .btn-primary:hover::before {
@@ -129,8 +129,8 @@ body {
     backdrop-filter: blur(8px);
   }
   .input:focus {
-    @apply border-teal-500/60 bg-white/[0.07];
-    box-shadow: 0 0 0 3px rgba(20,184,166,0.15), 0 2px 8px rgba(0,0,0,0.3);
+    @apply border-emerald-500/60 bg-white/[0.07];
+    box-shadow: 0 0 0 3px rgba(16,185,129,0.15), 0 2px 8px rgba(0,0,0,0.3);
   }
   textarea.input {
     resize: vertical;
@@ -147,7 +147,7 @@ body {
 
   /* ─── Gradient text ──────────────────────────────────── */
   .gradient-text {
-    background: linear-gradient(135deg, #2dd4bf 0%, #38bdf8 60%, #818cf8 100%);
+    background: linear-gradient(135deg, #34d399 0%, #34d399 60%, #a7f3d0 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
